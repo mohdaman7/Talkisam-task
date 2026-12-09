@@ -2,6 +2,7 @@ const Task = require('../models/Task');
 const { TASK_STATUSES, TASK_PRIORITIES } = require('../models/Task');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
+const { buildDemoTasks } = require('../utils/demoTasks');
 
 /**
  * @route   GET /api/tasks
@@ -188,6 +189,23 @@ const deleteTask = asyncHandler(async (req, res, next) => {
   });
 });
 
+/**
+ * @route   POST /api/tasks/seed-demo
+ * @desc    Create 6 sample demo tasks for the authenticated user
+ * @access  Private
+ */
+const seedDemoTasks = asyncHandler(async (req, res) => {
+  const demoTasks = buildDemoTasks(req.user._id);
+  const tasks = await Task.insertMany(demoTasks);
+
+  res.status(201).json({
+    success: true,
+    message: '6 demo tasks added to your workspace',
+    count: tasks.length,
+    data: { tasks },
+  });
+});
+
 module.exports = {
   getTasks,
   createTask,
@@ -195,4 +213,5 @@ module.exports = {
   updateTask,
   updateTaskStatus,
   deleteTask,
+  seedDemoTasks,
 };
