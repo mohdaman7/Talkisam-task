@@ -25,4 +25,9 @@ export const taskService = {
     const { data } = await api.delete(`/tasks/${id}`);
     return data;
   },
+
+  async seedDemoTasks() {
+    const { data } = await api.post('/tasks/seed-demo');
+    return data.data.tasks;
+  },
 };

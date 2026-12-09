@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, ClipboardList } from 'lucide-react';
+import { Plus, ClipboardList, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { taskService } from '../services/taskService';
@@ -44,6 +44,7 @@ export const DashboardPage = () => {
 
   const [deletingTask, setDeletingTask] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [seedingDemo, setSeedingDemo] = useState(false);
 
   const fetchTasks = useCallback(async () => {
     try {
@@ -136,6 +137,22 @@ export const DashboardPage = () => {
     }
   };
 
+  const handleLoadDemoTasks = async () => {
+    setSeedingDemo(true);
+    try {
+      await taskService.seedDemoTasks();
+      showToast('Added 6 demo tasks to your workspace', 'success');
+      await fetchTasks();
+    } catch (error) {
+      showToast(
+        error.response?.data?.message || 'Failed to load demo tasks.',
+        'error'
+      );
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
+
   const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
@@ -191,10 +208,22 @@ export const DashboardPage = () => {
                 : 'Create your first task to start tracking progress and deadlines.'
             }
             action={
-              <Button onClick={handleOpenCreate}>
-                <Plus className="h-4 w-4" />
-                Create First Task
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button onClick={handleOpenCreate}>
+                  <Plus className="h-4 w-4" />
+                  Create First Task
+                </Button>
+                {!search && statusFilter === 'all' && priorityFilter === 'all' && (
+                  <Button
+                    variant="secondary"
+                    onClick={handleLoadDemoTasks}
+                    loading={seedingDemo}
+                  >
+                    <Sparkles className="h-4 w-4 text-indigo-400" />
+                    Load 6 Demo Tasks
+                  </Button>
+                )}
+              </div>
             }
           />
         ) : viewMode === 'board' ? (
