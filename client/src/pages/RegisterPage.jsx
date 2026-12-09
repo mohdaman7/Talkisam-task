@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, ArrowRight, Layers } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -66,11 +67,8 @@ export const RegisterPage = () => {
 
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-800/90 bg-slate-900/75 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl">
         <div className="mb-6">
-          <div className="flex items-center gap-2.5 mb-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
-              <Layers className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-xl font-bold text-white">TaskFlow</span>
+          <div className="mb-5">
+            <BrandLogo size="sm" />
           </div>
           <h1 className="text-2xl font-bold text-white">Create your workspace</h1>
           <p className="mt-1.5 text-sm text-slate-400">

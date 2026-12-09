@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, CheckCircle2, Layers, Sparkles } from 'lucide-react';
+import { Mail, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
@@ -57,17 +58,7 @@ export const LoginPage = () => {
       <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left brand showcase */}
         <div className="hidden lg:flex lg:col-span-6 flex-col space-y-6 pr-6">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-medium text-indigo-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            Modern Workspace Productivity
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30">
-              <Layers className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-white">TaskFlow</span>
-          </div>
+          <BrandLogo size="lg" />
 
           <h1 className="text-4xl font-bold tracking-tight text-white leading-tight">
             Ship work faster with{' '}
@@ -98,11 +89,8 @@ export const LoginPage = () => {
         <div className="lg:col-span-6">
           <div className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl">
             <div className="mb-6">
-              <div className="flex lg:hidden items-center gap-2.5 mb-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-                  <Layers className="h-5 w-5 text-white" />
-                </div>
-                <span className="text-xl font-bold text-white">TaskFlow</span>
+              <div className="lg:hidden mb-5">
+                <BrandLogo size="sm" />
               </div>
               <h2 className="text-2xl font-bold text-white">Sign in to your account</h2>
               <p className="mt-1.5 text-sm text-slate-400">

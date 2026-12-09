@@ -1,6 +1,7 @@
-import { Layers, LogOut, Plus } from 'lucide-react';
+import { LogOut, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/Button';
+import { BrandLogo } from '../ui/BrandLogo';
 
 export const Navbar = ({ onCreateTask }) => {
   const { user, logout } = useAuth();
@@ -18,15 +19,10 @@ export const Navbar = ({ onCreateTask }) => {
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/25">
-            <Layers className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <span className="text-lg font-bold tracking-tight text-white">TaskFlow</span>
-            <span className="ml-2 hidden rounded-md border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300 sm:inline-block">
-              Workspace
-            </span>
-          </div>
+          <BrandLogo size="sm" />
+          <span className="hidden rounded-md border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300 sm:inline-block">
+            Workspace
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
