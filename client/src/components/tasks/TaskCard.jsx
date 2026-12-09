@@ -2,12 +2,11 @@ import { Calendar, Pencil, Trash2, Tag } from 'lucide-react';
 import {
   TASK_STATUSES,
   getPriorityMeta,
-  getStatusMeta,
 } from '../../constants/taskConstants';
 import { Badge } from '../ui/Badge';
+import { Select } from '../ui/Select';
 
 export const TaskCard = ({ task, onStatusChange, onEdit, onDelete }) => {
-  const statusMeta = getStatusMeta(task.status);
   const priorityMeta = getPriorityMeta(task.priority);
 
   const isOverdue =
@@ -80,21 +79,15 @@ export const TaskCard = ({ task, onStatusChange, onEdit, onDelete }) => {
 
       {/* Footer: quick status selector & due date */}
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-800/70 pt-3.5">
-        <div className="flex items-center gap-2">
-          <span className={`h-2 w-2 rounded-full ${statusMeta.dotClass}`} />
-          <select
-            value={task.status}
-            onChange={(e) => onStatusChange(task._id, e.target.value)}
-            aria-label="Update task status"
-            className="rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 py-1 text-xs font-medium text-slate-200 focus:border-indigo-500/70 focus:outline-none cursor-pointer hover:border-slate-700"
-          >
-            {TASK_STATUSES.map((s) => (
-              <option key={s.value} value={s.value} className="bg-slate-900">
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          size="sm"
+          value={task.status}
+          onChange={(e) => onStatusChange(task._id, e.target.value)}
+          options={TASK_STATUSES}
+          ariaLabel="Update task status"
+          className="w-36"
+          triggerClassName="bg-slate-950/80"
+        />
 
         {formattedDate && (
           <span

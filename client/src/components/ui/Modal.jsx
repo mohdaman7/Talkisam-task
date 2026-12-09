@@ -19,7 +19,7 @@ export const Modal = ({ isOpen, onClose, title, subtitle, children, maxWidth = '
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} rounded-2xl border border-slate-800/90 bg-slate-900 shadow-2xl shadow-black/60 overflow-hidden`}
+        className={`w-full ${maxWidth} rounded-2xl border border-slate-800/90 bg-slate-900 shadow-2xl shadow-black/60`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-slate-800/80 px-6 py-4">

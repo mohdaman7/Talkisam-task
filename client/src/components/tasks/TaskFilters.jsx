@@ -1,5 +1,6 @@
 import { Search, LayoutGrid, Kanban } from 'lucide-react';
 import { TASK_PRIORITIES, TASK_STATUSES } from '../../constants/taskConstants';
+import { Select } from '../ui/Select';
 
 export const TaskFilters = ({
   search,
@@ -13,8 +14,17 @@ export const TaskFilters = ({
 }) => {
   const statusTabs = [{ value: 'all', label: 'All Tasks' }, ...TASK_STATUSES];
 
+  const priorityOptions = [
+    { value: 'all', label: 'All Priorities' },
+    ...TASK_PRIORITIES.map((p) => ({
+      value: p.value,
+      label: `${p.label} Priority`,
+      dotClass: p.dotClass,
+    })),
+  ];
+
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div className="relative z-20 flex flex-col gap-4 rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 backdrop-blur-sm">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
@@ -30,19 +40,15 @@ export const TaskFilters = ({
 
         {/* Right controls: priority + view mode */}
         <div className="flex items-center gap-3">
-          <select
+          <Select
+            size="sm"
             value={priorityFilter}
             onChange={(e) => onPriorityChange(e.target.value)}
-            className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-medium text-slate-200 focus:border-indigo-500/70 focus:outline-none"
-            aria-label="Filter by priority"
-          >
-            <option value="all">All Priorities</option>
-            {TASK_PRIORITIES.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label} Priority
-              </option>
-            ))}
-          </select>
+            options={priorityOptions}
+            ariaLabel="Filter by priority"
+            className="min-w-[155px]"
+            triggerClassName="bg-slate-950/70 py-2"
+          />
 
           <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950/70 p-1">
             <button

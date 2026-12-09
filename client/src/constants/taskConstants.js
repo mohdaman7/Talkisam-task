@@ -30,21 +30,25 @@ export const TASK_PRIORITIES = [
     value: 'low',
     label: 'Low',
     badgeClass: 'bg-slate-800/80 text-slate-400 border-slate-700',
+    dotClass: 'bg-slate-400',
   },
   {
     value: 'medium',
     label: 'Medium',
     badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    dotClass: 'bg-sky-400',
   },
   {
     value: 'high',
     label: 'High',
     badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+    dotClass: 'bg-orange-400',
   },
   {
     value: 'urgent',
     label: 'Urgent',
     badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    dotClass: 'bg-rose-400',
   },
 ];
 

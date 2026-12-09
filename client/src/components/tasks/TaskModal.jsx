@@ -106,14 +106,14 @@ export const TaskModal = ({ isOpen, onClose, onSave, initialTask = null, saving 
             name="status"
             value={formData.status}
             onChange={handleChange}
-            options={TASK_STATUSES.map((s) => ({ value: s.value, label: s.label }))}
+            options={TASK_STATUSES}
           />
           <Select
             label="Priority"
             name="priority"
             value={formData.priority}
             onChange={handleChange}
-            options={TASK_PRIORITIES.map((p) => ({ value: p.value, label: p.label }))}
+            options={TASK_PRIORITIES}
           />
         </div>
 
