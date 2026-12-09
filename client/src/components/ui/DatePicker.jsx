@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DayPicker } from 'react-day-picker';
-import { addDays, format, isValid, parseISO } from 'date-fns';
+import { addDays, format, isValid, parseISO, startOfToday } from 'date-fns';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export const DatePicker = ({
@@ -9,6 +9,7 @@ export const DatePicker = ({
   onChange,
   name = 'dueDate',
   placeholder = 'Select due date',
+  disablePast = true,
   error,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -123,6 +124,7 @@ export const DatePicker = ({
             mode="single"
             selected={selectedDate}
             onSelect={(day) => emitChange(day || null)}
+            disabled={disablePast ? { before: startOfToday() } : undefined}
             showOutsideDays
             components={{
               Chevron: ({ orientation }) =>
@@ -156,7 +158,7 @@ export const DatePicker = ({
               today:
                 '[&>button]:border [&>button]:border-indigo-500/50 [&>button]:text-indigo-300',
               outside: '[&>button]:text-slate-600 [&>button]:hover:text-slate-400',
-              disabled: '[&>button]:opacity-30 [&>button]:pointer-events-none',
+              disabled: '[&>button]:opacity-25 [&>button]:pointer-events-none [&>button]:cursor-not-allowed',
             }}
           />
         </div>
