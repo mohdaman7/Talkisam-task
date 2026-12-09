@@ -85,3 +85,25 @@ The React app starts on `http://localhost:5173` (proxying `/api` requests to `ht
 | `PUT` | `/api/tasks/:id` | Update task fields | Bearer JWT |
 | `PATCH` | `/api/tasks/:id/status` | Update task status | Bearer JWT |
 | `DELETE` | `/api/tasks/:id` | Delete a task | Bearer JWT |
+
+---
+
+## Deployment (Render + Vercel)
+
+### 1. Backend on Render (`server/`)
+- **Root Directory:** `server`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Environment Variables:**
+  - `MONGO_URI`: Your MongoDB Atlas connection string
+  - `JWT_SECRET`: A strong random secret
+  - `JWT_EXPIRES_IN`: `7d`
+  - `CLIENT_URL`: Your Vercel frontend URL (e.g., `https://your-app.vercel.app`)
+
+### 2. Frontend on Vercel (`client/`)
+- **Root Directory:** `client`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Environment Variables:**
+  - `VITE_API_URL`: Your Render backend URL + `/api` (e.g., `https://taskflow-api.onrender.com/api`)
