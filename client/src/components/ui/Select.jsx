@@ -11,14 +11,32 @@ export const Select = ({
   id,
   size = 'md',
   align = 'left',
+  placement = 'auto',
   className = '',
   triggerClassName = '',
   ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(placement === 'top');
   const containerRef = useRef(null);
 
   const selectedOption = options.find((opt) => opt.value === value) || options[0];
+
+  const handleToggle = () => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next && placement === 'auto' && containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const estimatedMenuHeight = Math.min(options.length * 38 + 16, 250);
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        setOpenUpward(spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow);
+      } else if (next) {
+        setOpenUpward(placement === 'top');
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,7 +89,7 @@ export const Select = ({
         aria-label={ariaLabel || label}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={handleToggle}
         className={`flex w-full items-center justify-between border bg-slate-900/90 font-medium text-slate-100 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${sizeClasses} ${
           error
             ? 'border-rose-500/60'
@@ -96,9 +114,9 @@ export const Select = ({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute z-50 mt-1.5 min-w-full w-max max-w-xs rounded-xl border border-slate-800/90 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-xl ${
-            align === 'right' ? 'right-0' : 'left-0'
-          }`}
+          className={`absolute z-50 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-xl ${
+            openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          } ${align === 'right' ? 'right-0' : 'left-0'}`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
