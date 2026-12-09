@@ -107,11 +107,32 @@ export const DashboardPage = () => {
   };
 
   const handleStatusChange = async (taskId, newStatus) => {
+    const previousTasks = tasks;
+    const previousStats = stats;
+
+    // Optimistic UI update for instant 0ms drag-and-drop & dropdown feedback
+    const updatedTasks = tasks.map((t) =>
+      t._id === taskId ? { ...t, status: newStatus } : t
+    );
+    setTasks(updatedTasks);
+
+    const targetTask = tasks.find((t) => t._id === taskId);
+    if (targetTask && targetTask.status !== newStatus) {
+      const oldKey = targetTask.status;
+      setStats((prev) => ({
+        ...prev,
+        [oldKey]: Math.max(0, (prev[oldKey] || 0) - 1),
+        [newStatus]: (prev[newStatus] || 0) + 1,
+      }));
+    }
+
     try {
       await taskService.updateTaskStatus(taskId, newStatus);
       showToast('Status updated', 'success');
-      await fetchTasks();
+      fetchTasks();
     } catch (error) {
+      setTasks(previousTasks);
+      setStats(previousStats);
       showToast(
         error.response?.data?.message || 'Failed to update status.',
         'error'

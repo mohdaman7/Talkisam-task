@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 
 export const Select = ({
@@ -17,32 +18,57 @@ export const Select = ({
   ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [openUpward, setOpenUpward] = useState(placement === 'top');
-  const containerRef = useRef(null);
+  const [menuStyle, setMenuStyle] = useState({});
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const selectedOption = options.find((opt) => opt.value === value) || options[0];
 
-  const handleToggle = () => {
-    setIsOpen((prev) => {
-      const next = !prev;
-      if (next && placement === 'auto' && containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const estimatedMenuHeight = Math.min(options.length * 38 + 16, 250);
-        const spaceBelow = window.innerHeight - rect.bottom;
-        const spaceAbove = rect.top;
-        setOpenUpward(spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow);
-      } else if (next) {
-        setOpenUpward(placement === 'top');
-      }
-      return next;
-    });
-  };
+  const updatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const estimatedHeight = Math.min(options.length * 38 + 16, 240);
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    const openUpward =
+      placement === 'top' ||
+      (placement === 'auto' && spaceBelow < estimatedHeight && spaceAbove > spaceBelow);
+
+    const style = {
+      position: 'fixed',
+      minWidth: `${rect.width}px`,
+      zIndex: 9999,
+    };
+
+    if (align === 'right') {
+      style.right = `${window.innerWidth - rect.right}px`;
+    } else {
+      style.left = `${rect.left}px`;
+    }
+
+    if (openUpward) {
+      style.bottom = `${window.innerHeight - rect.top + 6}px`;
+    } else {
+      style.top = `${rect.bottom + 6}px`;
+    }
+
+    setMenuStyle(style);
+  }, [align, options.length, placement]);
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      updatePosition();
+    }
+  }, [isOpen, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      const clickedTrigger = triggerRef.current?.contains(e.target);
+      const clickedMenu = menuRef.current?.contains(e.target);
+      if (!clickedTrigger && !clickedMenu) {
         setIsOpen(false);
       }
     };
@@ -51,13 +77,20 @@ export const Select = ({
       if (e.key === 'Escape') setIsOpen(false);
     };
 
+    const handleScrollOrResize = () => updatePosition();
+
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
     };
-  }, [isOpen]);
+  }, [isOpen, updatePosition]);
 
   const handleSelect = (optionValue) => {
     setIsOpen(false);
@@ -73,7 +106,7 @@ export const Select = ({
       : 'px-3.5 py-2.5 text-sm rounded-xl gap-2.5';
 
   return (
-    <div ref={containerRef} className={`relative ${label ? 'space-y-1.5' : ''} ${className}`}>
+    <div className={`relative ${label ? 'space-y-1.5' : ''} ${className}`}>
       {label && (
         <label
           htmlFor={id || name}
@@ -84,12 +117,16 @@ export const Select = ({
       )}
 
       <button
+        ref={triggerRef}
         type="button"
         id={id || name}
         aria-label={ariaLabel || label}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        onClick={handleToggle}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen((prev) => !prev);
+        }}
         className={`flex w-full items-center justify-between border bg-slate-900/90 font-medium text-slate-100 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${sizeClasses} ${
           error
             ? 'border-rose-500/60'
@@ -111,40 +148,43 @@ export const Select = ({
         />
       </button>
 
-      {isOpen && (
-        <div
-          role="listbox"
-          className={`absolute z-50 min-w-full w-max max-w-xs max-h-60 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-xl ${
-            openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-          } ${align === 'right' ? 'right-0' : 'left-0'}`}
-        >
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => handleSelect(opt.value)}
-                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-indigo-500/15 text-indigo-200 font-medium'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2.5 truncate">
-                  {opt.dotClass && (
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass}`} />
-                  )}
-                  <span className="truncate">{opt.label}</span>
-                </span>
-                {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {isOpen &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="listbox"
+            style={menuStyle}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-60 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-900/95 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl"
+          >
+            {options.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelect(opt.value)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-indigo-500/15 text-indigo-200 font-medium'
+                      : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 truncate">
+                    {opt.dotClass && (
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass}`} />
+                    )}
+                    <span className="truncate">{opt.label}</span>
+                  </span>
+                  {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )}
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
     </div>
