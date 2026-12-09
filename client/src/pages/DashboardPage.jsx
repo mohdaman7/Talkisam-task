@@ -12,7 +12,7 @@ import { TaskModal } from '../components/tasks/TaskModal';
 import { DeleteConfirmModal } from '../components/tasks/DeleteConfirmModal';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
-import { Spinner } from '../components/ui/Spinner';
+import { TaskSkeleton, StatsSkeleton } from '../components/tasks/TaskSkeleton';
 
 const DEFAULT_STATS = {
   total: 0,
@@ -160,7 +160,7 @@ export const DashboardPage = () => {
         </div>
 
         {/* KPI Cards */}
-        <StatsGrid stats={stats} />
+        {loading ? <StatsSkeleton /> : <StatsGrid stats={stats} />}
 
         {/* Filters */}
         <TaskFilters
@@ -176,7 +176,7 @@ export const DashboardPage = () => {
 
         {/* Task List / Board */}
         {loading ? (
-          <Spinner label="Loading your tasks..." />
+          <TaskSkeleton viewMode={viewMode} />
         ) : tasks.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
