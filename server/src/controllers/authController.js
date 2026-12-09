@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Task = require('../models/Task');
 const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
+const { buildDemoTasks } = require('../utils/demoTasks');
 
 const signToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
@@ -35,6 +37,7 @@ const register = asyncHandler(async (req, res, next) => {
   }
 
   const user = await User.create({ name, email, password });
+  await Task.insertMany(buildDemoTasks(user._id));
   const token = signToken(user._id);
 
   res.status(201).json({
