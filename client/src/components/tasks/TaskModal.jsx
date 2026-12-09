@@ -8,6 +8,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
 import { Select } from '../ui/Select';
+import { DatePicker } from '../ui/DatePicker';
 
 const INITIAL_FORM = {
   title: '',
@@ -125,10 +126,9 @@ export const TaskModal = ({ isOpen, onClose, onSave, initialTask = null, saving 
             onChange={handleChange}
             options={TASK_CATEGORIES.map((c) => ({ value: c, label: c }))}
           />
-          <Input
+          <DatePicker
             label="Due Date"
             name="dueDate"
-            type="date"
             value={formData.dueDate}
             onChange={handleChange}
           />
